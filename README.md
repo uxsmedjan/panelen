@@ -8,8 +8,8 @@
 <h1 align="center">Panelpair</h1>
 
 <p align="center">
-  A tiny macOS menu bar app that switches one external display between two Macs
-  and keeps its brightness in step with your MacBook.
+  Follow your MacBook’s brightness on several displays, adjust each one independently,
+  or switch one shared monitor between two Macs.
 </p>
 
 <p align="center">
@@ -20,18 +20,17 @@
 
 ## Features
 
-- **Switch Macs in one click.** Choose which Mac the display shows, right from the menu bar.
-- **Follow MacBook.** The display's brightness tracks the built-in display, including auto-brightness and the brightness keys.
-- **Darker than the display's minimum.** The lowest part of the brightness range dims the picture in software, so the display can get nearly as dark as the MacBook.
-- **A curve that learns.** Drag the slider while following, and the app remembers how bright you like the display at that level.
-- **Finds the other Mac.** With discovery on, the other Mac appears in the menu by itself, with its own name.
-- **Native and small.** A standard macOS menu with system controls, a template glyph for light and dark menu bars, and a Liquid Glass app icon. About 1,300 lines of Swift with no third-party code.
+- **One slider per screen.** Each panel remembers its own brightness curve, even when you change ports.
+- **Follow MacBook.** Use the main toggle for the whole desk or change Follow for one screen under Settings.
+- **Brightness Only.** Control dedicated displays across the full hardware range without reading or switching inputs.
+- **Shared display.** Switch between two Macs, check which one owns the display and dim below the hardware minimum when supported.
+- **Local by default.** Network discovery requires a single shared display and explicit opt-in.
 
 ## Requirements
 
 - A Mac with Apple Silicon and macOS 14 or later. Panelpair is developed on macOS 27.
 - Xcode 26 or later to build, for the Icon Composer icon and the String Catalog.
-- A display that supports DDC/CI, with DDC/CI turned on in the display's own menu.
+- Displays with DDC/CI enabled in their own menus. Each needs an independent path to the Mac and a unique, nonzero numeric EDID serial that matches the macOS display record.
 
 ## Install
 
@@ -43,28 +42,30 @@ cd panelpair
 ./build.sh --install
 ```
 
-`--install` builds the app, copies it to `/Applications` and starts it. To start Panelpair at login, add `/Applications/Panelpair.app` under **System Settings › General › Login Items**. Panelpair lives only in the menu bar and has no Dock icon.
+The installer stages and verifies the app in `/Applications` before quitting an existing copy. It saves the previous bundle in `build/Panelpair-previous.zip`. If your account cannot write to Applications, run `./build.sh` and use Finder to copy the app. You can add Panelpair in **System Settings › General › Login Items**.
 
 ## Using it
 
-Click the display glyph in the menu bar.
+Click the menu bar display glyph. The menu follows the macOS language setting. Panelpair supports English and Swedish.
 
-| Menu item | What it does |
-| --- | --- |
-| Brightness slider | Sets the display's brightness. The lowest fifth dims below the display's own minimum. |
-| **Follow MacBook** | Makes the display follow the built-in display's brightness. |
-| *Your Macs* | The checked Mac is the one the display shows. Choose the other to switch. |
-| **Settings › This Mac's Input** | The display input this Mac is connected to. Picked automatically on first launch. |
-| **Settings › Find Other Macs on This Network** | Turns discovery of the other Mac on or off. Off by default. |
-| **Settings › Reset Brightness Curve** | Forgets what the curve has learned. |
+### Several displays on one Mac
 
-The menu is in English, or in Swedish when Swedish comes first in your language settings. You can also pick a language for Panelpair alone under **System Settings › General › Language & Region › Applications**.
+1. Connect the displays separately. Two identical models can appear as **Left** and **Right**. The labels follow the desktop arrangement.
+2. Check **Settings › [display] › Brightness Only** for dedicated monitors. New displays found together start in this mode. Changing modes turns Follow off for that display.
+3. Turn on **Follow MacBook**. The main switch applies to all listed panels. The individual controls under Settings let you pause or resume a single panel.
+4. Adjust either slider to teach that display a preferred level at the current MacBook brightness. With Follow off, the slider controls that display manually. **Reset Brightness Curve** affects only the selected display.
+
+The built-in display needs to be active for automatic brightness. Closing the lid leaves the manual controls available. Each monitor keeps its own range and write queue. A temporary failure on one does not stop the others.
+
+### Moving from 0.2.x
+
+Connect the shared display by itself. Use **Settings › Import Previous Settings for This Display** if available. This assigns your previous input, follow setting, discovery choice and curve to the selected display once. Panelpair keeps the old settings available for rollback. Check the input on each Mac before turning on Follow.
 
 ### Two Macs, one display
 
 1. Connect both Macs to the display, each to its own input.
 2. Install Panelpair on both Macs.
-3. On both Macs, turn on **Settings › Find Other Macs on This Network**.
+3. Turn off **Brightness Only** and enable **Settings › Find Other Macs on This Network** on both Macs.
 4. Allow local network access when macOS asks.
 5. If the menu asks you to choose this Mac's input, pick it under **Settings › This Mac's Input**.
 
@@ -81,9 +82,11 @@ The other Mac then appears in the menu while it runs Panelpair on the same netwo
 | HDMI 1 | 17 |
 | HDMI 2 | 18 |
 
-**Brightness sync.** While following, the app reads the built-in brightness through the private `DisplayServices` framework. It reacts at once to that framework's change notifications and checks the level every five seconds as a fallback. Without notifications it polls instead, four times a second and twenty times a second while the level changes. It maps that level through a curve: `level^1.6` by default, an estimate rather than a measurement, plus any points you have taught it. Changes glide in many small steps instead of a few large ones: the first step reaches the display about 0.15 s after the change, and later steps follow about every 0.15 s. Before every step the app checks that the display shows this Mac, so two Macs never fight over it. It opts out of App Nap while following, which would otherwise delay the sync by up to two seconds, and it finds the display again after sleep or when displays change.
+**Matching.** Panelpair reads EDID from each external AV service and matches manufacturer, product and numeric serial to exactly one active Core Graphics display. It never uses the order of the registry or the model name to decide where to write. Each local profile uses a digest of those fields. macOS display IDs only describe the current connection.
 
-**Dimming below the minimum.** Many displays stay far brighter at their lowest setting than a MacBook. The lowest fifth of Panelpair's brightness range therefore keeps the display at 0 and scales this Mac's gamma table instead, down to 35 % of the signal. Each step dims by the same ratio, and the dimming glides at about 50 frames a second, since it needs no DDC writes. The dimming changes only this Mac's picture, never the other Mac's, and macOS undoes it when Panelpair quits. Black stays as black as the display makes it, so the dimming lowers the brightness but not the glow of an IPS panel.
+**Brightness sync.** The app observes the built-in panel once for the whole group. It uses private DisplayServices notifications when available, with periodic checks and a polling fallback. Each display maps the sample through its own curve, starting with `level^1.6`. The app coalesces new targets while gliding. Shared mode checks the input before automatic hardware writes and pauses if it cannot confirm ownership. Brightness Only skips this check. Use that mode only when this computer controls the panel.
+
+**Dimming below the minimum.** One shared, unmirrored display with a usable gamma table can dim below the hardware minimum. The lowest fifth of Panelpair's brightness range therefore keeps the display at 0 and scales this Mac's gamma table instead, down to 35 % of the signal. Each step dims by the same ratio, and the dimming glides at about 50 frames a second, since it needs no DDC writes. The dimming changes only this Mac's picture, never the other Mac's, and macOS undoes it when Panelpair quits. Black stays as black as the display makes it, so the dimming lowers the brightness but not the glow of an IPS panel.
 
 **Finding the other Mac.** A display cannot report what is connected to its other inputs, so the Macs find each other with Bonjour instead. Each Mac advertises a `_panelpair._tcp` service whose TXT record carries its name, its input and a display identity. That identity is the first 8 bytes of a SHA-256 hash of the display's manufacturer and serial number. The Macs never open a connection to each other.
 
@@ -91,29 +94,25 @@ DDC reports the active input on every input. A Mac that starts for the first tim
 
 ## Privacy
 
-Panelpair collects nothing and contacts no server. Network discovery is off until you turn it on. While it is on, Panelpair announces this Mac's name, its input number and the hashed display identity to every device on the local network, including public Wi-Fi. The display's serial number never leaves the Mac.
+Panelpair collects nothing and contacts no server. Network discovery is off until you turn it on. It stops while multiple displays are attached or the current display uses Brightness Only. While it is on, Panelpair announces this Mac's name, its input number and the hashed display identity to every device on the local network, including public Wi-Fi. The display's serial number never leaves the Mac.
 
 ## Compatibility
 
-Panelpair is tested on one setup: an Acer Predator XB323QK NV connected over USB-C (DisplayPort Alt Mode) to a MacBook Pro with M5, on macOS 27.2. DDC support varies between displays, cables and docks. If Panelpair works, or doesn't, with your display, an issue that names the model and connection helps others.
+I tested detection and DDC reads on an Acer Predator XB323QK NV with an M5 Max MacBook Pro. Automated tests cover multiple simulated displays, including two identical models and swapped ports. Independent control of two physical AOC Q27E4CV displays still needs a desk test.
 
 ## Troubleshooting
 
-- **"The display isn't responding."** Turn on DDC/CI in the display's menu. Then try a direct cable instead of a dock or adapter, since many docks don't pass DDC through.
-- **The other Mac doesn't appear.**
-  1. Check that discovery is on in Panelpair on both Macs.
-  2. Check that both Macs are on the same network.
-  3. Check that Panelpair may use the local network under **System Settings › Privacy & Security › Local Network**.
-  4. Run `/Applications/Panelpair.app/Contents/MacOS/Panelpair --probe` on both Macs and compare the `identity` line. If the display reports a different identity on each input, the Macs cannot match it.
-- **The wrong Mac is checked.** Choose the correct input under **Settings › This Mac's Input**.
-- **The app icon looks blank in Finder or the Apps view.** Run `./build.sh --install` again. It re-registers the app with Launch Services.
+- **Missing display.** Turn on DDC/CI in each display’s menu and try a direct cable. Run `/Applications/Panelpair.app/Contents/MacOS/Panelpair --probe` to check active screens, external services, unique matches and DDC replies. The command reads each matched panel without changing its settings or printing serials. Exit 1 means no matches. Exit 2 indicates a partial match or missing luminance.
+- **Brightness works but input fails.** For a dedicated display, select **Brightness Only** and turn Follow back on. Keep input protection enabled for a display shared with another computer.
+- **Wrong Mac or no peer.** Confirm the active input, network permission and discovery on both Macs. Discovery requires one uniquely recognized shared display. A guessed input that conflicts with the peer requires a manual choice.
+- **Return to an earlier version.** Quit Panelpair, unpack the previous archive, then replace the app in Applications. Keep newer profiles if you plan to upgrade again.
 
 ## Limitations
 
-- Panelpair relies on private Apple APIs. A future macOS release can break DDC or brightness sync.
-- It works on Apple Silicon only, and with one external display.
-- Dimming below the display's minimum needs exactly one external display that is not mirrored. It can conflict with other apps that change the gamma table, such as f.lux.
-- It switches between DisplayPort, USB-C, HDMI 1 and HDMI 2. Displays that number their inputs differently are not supported.
+- Panelpair uses private Apple interfaces. New macOS releases and some adapters may prevent control.
+- The app skips ambiguous or missing hardware identities. A video signal alone does not establish DDC access.
+- Multiple displays use hardware brightness only. Software dimming may conflict with other gamma tools.
+- Shared input selection supports the four input codes above. Some monitors assign different codes to the same connectors.
 
 ## Development
 
@@ -127,14 +126,17 @@ build/Panelpair.app/Contents/MacOS/Panelpair --probe  # print what the app sees,
 | Path | Contents |
 | --- | --- |
 | `Sources/Panelpair/DDC.swift` | DDC/CI over `IOAVService` and the display identity |
-| `Sources/Panelpair/Controller.swift` | State, brightness sync, input switching and discovery |
+| `Sources/Panelpair/Controller.swift` | Shared brightness sample, connection lifecycle and peer discovery |
+| `Sources/Panelpair/DisplaySession.swift` | One monitor’s writer, input guard and manual adjustment |
+| `Sources/Panelpair/DisplayIdentity.swift` | EDID validation and unambiguous screen matching |
+| `Sources/Panelpair/DisplayProfile.swift` | Per-panel preferences and legacy import |
 | `Sources/Panelpair/BrightnessCurve.swift` | The learned brightness curve |
 | `Sources/Panelpair/BrightnessScale.swift` | The brightness range, with dimming below the display's minimum |
 | `Sources/Panelpair/GammaDimmer.swift` | Dimming through the gamma table |
 | `Sources/Panelpair/PeerDiscovery.swift` | Bonjour advertising and browsing |
 | `Sources/Panelpair/StatusMenu.swift` | The menu and the brightness slider |
 | `Sources/Panelpair/Glyph.swift` | The menu bar glyph, drawn in code |
-| `Tests/PanelpairTests` | Tests for the brightness curve and range |
+| `Tests/PanelpairTests` | Curves, ranges, input switching, identity, profiles and connection races |
 | `Resources/AppIcon.icon` | The app icon as an Icon Composer document |
 | `Resources/Localizable.xcstrings` | The String Catalog, English source with Swedish |
 

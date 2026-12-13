@@ -39,9 +39,11 @@ final class PeerDiscovery {
         listener.service = NWListener.Service(name: name, type: Self.serviceType, txtRecord: NWTXTRecord(record))
         listener.newConnectionHandler = { connection in connection.cancel() }
         // Forget a failed advertisement, so the next call to `advertise` tries again.
-        listener.stateUpdateHandler = { [weak self] state in
+        listener.stateUpdateHandler = { [weak self, weak listener] state in
             guard case .failed = state else { return }
-            MainActor.assumeIsolated { self?.stopAdvertising() }
+            MainActor.assumeIsolated {
+                if self?.listener === listener { self?.stopAdvertising() }
+            }
         }
         listener.start(queue: .main)
         self.listener = listener
@@ -71,7 +73,7 @@ final class PeerDiscovery {
                       let id = record["id"], id != instanceID,
                       let name = record["name"],
                       let display = record["display"],
-                      let input = record["input"].flatMap(Int.init)
+                      let input = record["input"].flatMap(Int.init), InputSource(rawValue: input) != nil
                 else { return nil }
                 return Peer(id: id, name: name, input: input, display: display)
             }

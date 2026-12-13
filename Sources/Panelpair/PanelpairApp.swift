@@ -23,27 +23,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusMenu = StatusMenu(controller: Controller())
     }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        statusMenu?.shutdown()
+    }
 }
 
 /// `Panelpair --probe` prints what the app sees, without starting the UI.
 enum Probe {
     static func run() -> Never {
         Task {
-            guard let display = await DDCDisplay.findExternal() else {
-                print("no external display with an AV service")
-                exit(1)
-            }
-            print("display: \(display.name)")
-            print("identity: \(display.identity ?? "unavailable")")
-            for (label, code) in [("luminance", VCP.luminance), ("contrast", .contrast), ("input", .input)] {
-                if let value = await display.read(code) {
-                    print("\(label): \(value.current) / max \(value.max)")
-                } else {
-                    print("\(label): no valid reply")
+            let inventory = await DDCDisplay.scan()
+            print("screens: \(inventory.screenCount), services: \(inventory.serviceCount), matched: \(inventory.panels.count)")
+            var missingBrightness = false
+            for (i, display) in inventory.panels.enumerated() {
+                print("display \(i + 1): \(display.name)")
+                print("peer identity: \(display.identity == nil ? "unavailable" : "available")")
+                for (label, code) in [("luminance", VCP.luminance), ("contrast", .contrast), ("input", .input)] {
+                    if let value = await display.read(code), code != .luminance || (value.max > 0 && value.current <= value.max) {
+                        print("\(label): \(value.current) / max \(value.max)")
+                    } else {
+                        if code == .luminance { missingBrightness = true }
+                        print("\(label): no valid reply")
+                    }
                 }
             }
             print("built-in brightness: \(BuiltInDisplay.brightness().map { String($0) } ?? "unavailable")")
-            exit(0)
+            exit(inventory.panels.isEmpty ? 1 : (inventory.incomplete || missingBrightness) ? 2 : 0)
         }
         dispatchMain()
     }

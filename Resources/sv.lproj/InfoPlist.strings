@@ -1,2 +1,2 @@
 /* Shown when macOS asks for local network permission. */
-"NSLocalNetworkUsageDescription" = "Panelpair hittar din andra Mac på det lokala nätverket, så att du kan växla skärmen mellan dem.";
+"NSLocalNetworkUsageDescription" = "Panelen hittar din andra Mac på det lokala nätverket, så att du kan växla skärmen mellan dem.";

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Panelpair
+@testable import Panelen
 
 /// Learned points, as (built-in level, external value) pairs.
 struct Points: Sendable, CustomTestStringConvertible {

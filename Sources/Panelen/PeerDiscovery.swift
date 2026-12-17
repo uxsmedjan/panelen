@@ -1,7 +1,7 @@
 import Foundation
 import Network
 
-/// Another Mac running Panelpair, as it announces itself on the local network.
+/// Another Mac running Panelen, as it announces itself on the local network.
 struct Peer: Equatable, Sendable {
     let id: String
     let name: String
@@ -11,7 +11,7 @@ struct Peer: Equatable, Sendable {
     let display: String
 }
 
-/// Finds other Macs running Panelpair with Bonjour. Each Mac advertises a service whose
+/// Finds other Macs running Panelen with Bonjour. Each Mac advertises a service whose
 /// TXT record carries its input and display identity, so no connection is ever opened:
 /// the listener exists only to own the advertisement and refuses every connection.
 @MainActor

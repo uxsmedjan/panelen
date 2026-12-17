@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.github.uxsmedjan.panelpair</string>
+    <string>io.github.uxsmedjan.panelen</string>
     <key>CFBundleName</key>
-    <string>Panelpair</string>
+    <string>Panelen</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleLocalizations</key>
@@ -14,7 +14,7 @@
         <string>sv</string>
     </array>
     <key>CFBundleExecutable</key>
-    <string>Panelpair</string>
+    <string>Panelen</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIconName</key>
@@ -30,7 +30,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Panelpair finds your other Mac on the local network, so you can switch the display between them.</string>
+    <string>Panelen finds your other Mac on the local network, so you can switch the display between them.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_panelpair._tcp</string>

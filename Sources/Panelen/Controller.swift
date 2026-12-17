@@ -55,7 +55,7 @@ final class Controller {
     }
 
     /// The other Mac connected to the same display, found on the local network.
-    /// Nil while no such Mac runs Panelpair, and then the menu shows only this Mac.
+    /// Nil while no such Mac runs Panelen, and then the menu shows only this Mac.
     private(set) var peer: Peer?
 
     var follow: Bool {
@@ -232,7 +232,7 @@ final class Controller {
     /// ignores DDC for a moment. Clearing `lastSynced` and `deviceHardware` makes sync write
     /// the current level again, since the display's own menu or the other Mac may have changed it.
     /// macOS resets gamma tables after these events, and `refresh` dims the display again
-    /// once it answers, so the dimming never lands on a display that Panelpair does not control.
+    /// once it answers, so the dimming never lands on a display that Panelen does not control.
     /// Re-registers built-in brightness notifications in case the built-in display's ID changed.
     private func reconnect() {
         display = nil

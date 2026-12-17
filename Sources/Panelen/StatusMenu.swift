@@ -38,7 +38,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         super.init()
         if let button = statusItem.button {
             button.image = Glyph.menuBar
-            button.toolTip = "Panelpair"
+            button.toolTip = "Panelen"
         }
         buildMenu()
         menu.delegate = self
@@ -109,12 +109,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         resetCurveItem.action = #selector(resetCurve)
         discoveryItem.target = self
         discoveryItem.action = #selector(toggleDiscovery)
-        discoveryItem.toolTip = String(localized: "Shows the other Mac when it runs Panelpair on the same network. This Mac's name is shared with devices on the network.")
+        discoveryItem.toolTip = String(localized: "Shows the other Mac when it runs Panelen on the same network. This Mac's name is shared with devices on the network.")
         settingsMenu.items = [settingsHeader, inputHeader] + inputItems
             + [.separator(), discoveryItem, resetCurveItem]
         settingsItem.submenu = settingsMenu
 
-        let quitItem = NSMenuItem(title: String(localized: "Quit Panelpair"), action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: String(localized: "Quit Panelen"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
 
         menu.items = [
@@ -147,7 +147,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         otherMacItem.toolTip = peer.flatMap { InputSource(rawValue: $0.input)?.label }
         otherMacItem.state = controller.shownSide == .otherMac ? .on : .off
 
-        settingsHeader.title = controller.displayName ?? "Panelpair"
+        settingsHeader.title = controller.displayName ?? "Panelen"
         for item in inputItems { item.state = item.tag == controller.thisInput.rawValue ? .on : .off }
         discoveryItem.state = controller.discoveryEnabled ? .on : .off
         resetCurveItem.isEnabled = controller.hasLearnedCurve

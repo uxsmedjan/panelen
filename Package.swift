@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Panelpair",
+    name: "Panelen",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Panelpair", path: "Sources/Panelpair"),
-        .testTarget(name: "PanelpairTests", dependencies: ["Panelpair"], path: "Tests/PanelpairTests")
+        .executableTarget(name: "Panelen", path: "Sources/Panelen"),
+        .testTarget(name: "PanelenTests", dependencies: ["Panelen"], path: "Tests/PanelenTests")
     ]
 )

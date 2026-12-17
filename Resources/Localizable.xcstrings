@@ -71,12 +71,12 @@
         }
       }
     },
-    "Quit Panelpair": {
+    "Quit Panelen": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avsluta Panelpair"
+            "value": "Avsluta Panelen"
           }
         }
       }
@@ -101,12 +101,12 @@
         }
       }
     },
-    "Shows the other Mac when it runs Panelpair on the same network. This Mac's name is shared with devices on the network.": {
+    "Shows the other Mac when it runs Panelen on the same network. This Mac's name is shared with devices on the network.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visar den andra Macen när den kör Panelpair på samma nätverk. Den här Macens namn delas med enheter på nätverket."
+            "value": "Visar den andra Macen när den kör Panelen på samma nätverk. Den här Macens namn delas med enheter på nätverket."
           }
         }
       }

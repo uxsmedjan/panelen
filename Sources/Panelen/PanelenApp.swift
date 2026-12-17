@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// `Panelpair --probe` prints what the app sees, without starting the UI.
+/// `Panelen --probe` prints what the app sees, without starting the UI.
 enum Probe {
     static func run() -> Never {
         Task {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Panelpair
+@testable import Panelen
 
 @Suite struct BrightnessScaleTests {
     @Test(arguments: [100, 50, 255, 1])

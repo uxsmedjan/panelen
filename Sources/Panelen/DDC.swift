@@ -18,7 +18,7 @@ final class DDCDisplay: @unchecked Sendable {
     /// sending the serial number itself over the network.
     let identity: String?
     private let service: CFTypeRef
-    private let queue = DispatchQueue(label: "Panelpair.ddc", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "Panelen.ddc", qos: .userInteractive)
     /// Tracks the earliest time the host may send the next DDC/CI message. Only `queue` reads and writes this property.
     private var nextMessageAllowed = DispatchTime.now()
 

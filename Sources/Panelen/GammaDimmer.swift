@@ -4,7 +4,7 @@ import CoreGraphics
 ///
 /// The gamma table belongs to this Mac's signal, so dimming never reaches the other Mac.
 /// macOS restores the table when the app quits, and it resets the table after sleep and display
-/// changes, so the controller calls `reapply()` after those. The dimmer scales the table that
+/// changes. Each new screen session captures a fresh baseline. The dimmer scales the table that
 /// macOS set rather than replacing it, which keeps the display profile's calibration.
 /// It works only with exactly one external display that is not mirrored, so it never dims
 /// the wrong screen.
@@ -20,36 +20,52 @@ final class GammaDimmer {
     private var current = Table()
     private var wanted = Table()
 
-    func set(_ factor: Double) {
-        let factor = min(max(factor, BrightnessScale.floor), 1)
-        guard factor != self.factor else { return }
-        self.factor = factor
-        apply()
+    private let expectedID: CGDirectDisplayID
+
+    init(expectedID: CGDirectDisplayID) {
+        self.expectedID = expectedID
     }
 
-    /// Applies the wanted factor again, for example after macOS reset the table.
-    func reapply() {
+    var available: Bool { displayTarget() != nil }
+
+    @discardableResult
+    func set(_ requested: Double) -> Bool {
+        let value = min(max(requested, BrightnessScale.floor), 1)
+        if value == factor { return true }
+        return apply(value)
+    }
+
+    /// If another screen just appeared, the single-display guard no longer holds.
+    /// Restore only the exact table that this session installed on its original target.
+    func restore() {
         cachedDisplay = nil
-        apply()
+        guard factor != 1, applied.count > 0, baseline.display == expectedID,
+              CGDisplayIsActive(expectedID) != 0, CGDisplayIsInMirrorSet(expectedID) == 0,
+              current.read(from: expectedID, capacity: CGDisplayGammaTableCapacity(expectedID)),
+              applied.matches(current), baseline.install() else { return }
+        factor = 1
+        applied.count = 0
     }
 
-    private func apply() {
-        guard let target = displayTarget() else { return }
+    private func apply(_ value: Double) -> Bool {
+        guard let target = displayTarget() else { return false }
         guard current.read(from: target.id, capacity: target.capacity) else {
             cachedDisplay = nil
-            return
+            return false
         }
         // A table that differs from the one the dimmer set is new: macOS reset it, or the display changed.
         if baseline.count == 0 || baseline.display != target.id || applied.count == 0 || !applied.matches(current) {
             swap(&baseline, &current)
         }
         // Install even a change within the tolerance of `matches`, or a glide would stop short of 1.
-        wanted.scale(from: baseline, by: factor)
+        wanted.scale(from: baseline, by: value)
         if wanted.install() {
             swap(&applied, &wanted)
-        } else {
-            cachedDisplay = nil
+            factor = value
+            return true
         }
+        cachedDisplay = nil
+        return false
     }
 
     /// Returns the active external display and its table capacity, reusing a recent lookup
@@ -59,7 +75,7 @@ final class GammaDimmer {
         if let cached = cachedDisplay, now < cached.until {
             return (cached.id, cached.capacity)
         }
-        guard let id = externalDisplay() else {
+        guard let id = externalDisplay(), id == expectedID else {
             cachedDisplay = nil
             return nil
         }

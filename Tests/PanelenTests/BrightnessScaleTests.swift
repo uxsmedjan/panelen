@@ -3,6 +3,16 @@ import Testing
 @testable import Panelen
 
 @Suite struct BrightnessScaleTests {
+    @Test func hardwareOnlyUsesWholeSlider() {
+        let scale = BrightnessScale(maxHardware: 100, supportsDimming: false)
+        for level in [0, 3, 10, 20, 50, 100] {
+            let value = scale.level(fraction: Double(level) / 100)
+            #expect(scale.hardware(at: value) == level)
+            #expect(scale.gamma(at: value) == 1)
+            #expect(scale.fraction(at: scale.level(hardware: level, gamma: 0.35)) == Double(level) / 100)
+        }
+    }
+
     @Test(arguments: [100, 50, 255, 1])
     func dimsOnlyAtHardwareZero(maxHardware: Int) {
         let scale = BrightnessScale(maxHardware: maxHardware)

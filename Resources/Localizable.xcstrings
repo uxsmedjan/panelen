@@ -21,12 +21,32 @@
         }
       }
     },
+    "Brightness Only": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endast ljusstyrka"
+          }
+        }
+      }
+    },
     "Choose this Mac's input under Settings.": {
       "localizations": {
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Välj den här Macens ingång under Inställningar."
+          }
+        }
+      }
+    },
+    "Could not confirm the input switch.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte bekräfta ingångsbytet."
           }
         }
       }
@@ -61,6 +81,46 @@
         }
       }
     },
+    "Import Previous Settings for This Display": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importera tidigare inställningar för den här skärmen"
+          }
+        }
+      }
+    },
+    "Input unavailable. Automatic sync paused.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan inte läsa ingången. Automatisk synkronisering pausad."
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vänster"
+          }
+        }
+      }
+    },
+    "Looking for displays…": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söker efter skärmar…"
+          }
+        }
+      }
+    },
     "No External Display Found": {
       "localizations": {
         "sv": {
@@ -91,6 +151,16 @@
         }
       }
     },
+    "Right": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höger"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "sv": {
@@ -107,6 +177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visar den andra Macen när den kör Panelen på samma nätverk. Den här Macens namn delas med enheter på nätverket."
+          }
+        }
+      }
+    },
+    "Some screens could not be identified. Check DDC/CI and reconnect.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollera DDC/CI och anslut skärmarna igen."
           }
         }
       }
@@ -137,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Den här Macens ingång"
+          }
+        }
+      }
+    },
+    "Use for a dedicated display. Changes to this setting turn off Follow MacBook.": {
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För en skärm som bara den här datorn styr. Ändringar stänger av Följ MacBooken."
           }
         }
       }

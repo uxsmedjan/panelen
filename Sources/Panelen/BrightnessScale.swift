@@ -18,12 +18,16 @@ struct BrightnessScale: Equatable {
 
     let maxHardware: Int
 
-    init(maxHardware: Int) {
+    let supportsDimming: Bool
+
+    init(maxHardware: Int, supportsDimming: Bool = true) {
+        self.supportsDimming = supportsDimming
         self.maxHardware = max(maxHardware, 1)
     }
 
     var dimSteps: Int {
-        max(Int((Double(maxHardware) * Self.dimFraction / (1 - Self.dimFraction)).rounded()), 1)
+        guard supportsDimming else { return 0 }
+        return max(Int((Double(maxHardware) * Self.dimFraction / (1 - Self.dimFraction)).rounded()), 1)
     }
 
     var top: Int { maxHardware + dimSteps }
